@@ -1,0 +1,346 @@
+SQL> create or replace procedure proc_withdraw(p_acc number, p_amt number) is
+  2      v_bal number;
+  3  begin
+  4      select balance into v_bal from account where account_number = p_acc;
+  5      if v_bal - p_amt > 1000 then
+  6          update account set balance = v_bal - p_amt where account_number = p_acc;
+  7          commit;
+  8          dbms_output.put_line('New balance: ' || to_char(v_bal - p_amt));
+  9      else
+ 10          dbms_output.put_line('Insufficient funds.');
+ 11      end if;
+ 12  exception
+ 13      when no_data_found then dbms_output.put_line('Account not found.');
+ 14  end;
+ 15  /
+
+Procedure created.
+
+SQL> 
+SQL> begin
+  2      proc_withdraw(1,2000);
+  3  end;
+  4  /
+Insufficient funds.                                                             
+
+PL/SQL procedure successfully completed.
+
+SQL> create or replace procedure proc_list_hr(p_skill varchar2, p_skill_experience number) is
+  2  begin
+  3      for r in (
+  4          select e.empcode, e.name, s.skillname, es.skill_experience
+  5              from emp e
+  6              join emp_skill es on e.empcode = es.empno
+  7              join skill s on es.skillid = s.skillid
+  8           where lower(s.skillname) = lower(p_skill)
+  9               and es.skill_experience >= p_skill_experience
+ 10           order by s.skillname, e.name
+ 11      ) loop
+ 12          dbms_output.put_line(r.empcode || ', ' || r.name || ', ' || r.skillname || ', ' || r.skill_experience);
+ 13      end loop;
+ 14  exception
+ 15      when no_data_found then dbms_output.put_line('No resource found.');
+ 16  end;
+ 17  /
+
+Procedure created.
+
+SQL> 
+SQL> declare
+  2      p_skill varchar2(50) := '&skill';
+  3      p_skill_experience number := &skill_experience;
+  4  begin
+  5      proc_list_hr(p_skill, p_skill_experience);
+  6  end;
+  7  /
+Enter value for skill: Full stack
+old   2:     p_skill varchar2(50) := '&skill';
+new   2:     p_skill varchar2(50) := 'Full stack';
+Enter value for skill_experience: 12
+old   3:     p_skill_experience number := &skill_experience;
+new   3:     p_skill_experience number := 12;
+110, BHASKAR, Full stack, 14                                                    
+100, RAJESH, Full stack, 15                                                     
+
+PL/SQL procedure successfully completed.
+
+SQL> create or replace procedure proc_additional_budget(p_prjid varchar2, p_add_budget out number) is
+  2      v_start_date      date;
+  3      v_end_date        date;
+  4      v_actual_end_date date;
+  5      v_budget_alloc    number;
+  6      v_lead_emp        number;
+  7      v_duration        number;
+  8      v_add_days        number;
+  9      v_per_day_cost    number;
+ 10      v_leader_name     varchar2(100);
+ 11      v_leader_email    varchar2(100);
+ 12      v_super_emp       number;
+ 13      v_super_name      varchar2(100);
+ 14      v_super_email     varchar2(100);
+ 15  begin
+ 16      select start_date, end_date, actual_end_date, budget_allocated, lead_by_empcode
+ 17          into v_start_date, v_end_date, v_actual_end_date, v_budget_alloc, v_lead_emp
+ 18          from prj_details
+ 19       where prjid = p_prjid;
+ 20      v_duration     := v_end_date - v_start_date;
+ 21      v_add_days     := case when v_actual_end_date > v_end_date then v_actual_end_date - v_end_date else 0 end;
+ 22      v_per_day_cost := v_budget_alloc / v_duration;
+ 23      p_add_budget   := v_add_days * v_per_day_cost;
+ 24      select name, email, reports_to
+ 25          into v_leader_name, v_leader_email, v_super_emp
+ 26          from emp where empcode = v_lead_emp;
+ 27      select name, email
+ 28          into v_super_name, v_super_email
+ 29          from emp where empcode = v_super_emp;
+ 30      dbms_output.put_line('Name of project leader: ' || v_leader_name);
+ 31      dbms_output.put_line('Name & email of employee to whom project leader reports to: ' ||
+ 32                                                   v_super_name || ' (' || v_super_email || ')');
+ 33      dbms_output.put_line('Additional budget needed: ' || to_char(p_add_budget));
+ 34  end;
+ 35  /
+Enter value for email: 
+old  31:     dbms_output.put_line('Name & email of employee to whom project leader reports to: ' ||
+new  31:     dbms_output.put_line('Name  of employee to whom project leader reports to: ' ||
+
+Procedure created.
+
+SQL> declare
+  2      v_budget_needed number;
+  3  begin
+  4      proc_additional_budget('P7', v_budget_needed);
+  5  end;
+  6  /
+declare
+*
+ERROR at line 1:
+ORA-01403: no data found 
+ORA-06512: at "DSE095.PROC_ADDITIONAL_BUDGET", line 16 
+ORA-06512: at line 4 
+
+
+SQL> CREATE OR REPLACE FUNCTION get_incentive(p_prjid VARCHAR2)
+  2    RETURN NUMBER
+  3  IS
+  4    v_rating work_exp.rating%TYPE;
+  5    v_incentive NUMBER;
+  6  BEGIN
+  7    SELECT rating
+  8      INTO v_rating
+  9      FROM work_exp
+ 10     WHERE prjid = p_prjid AND ROWNUM = 1;
+ 11  
+ 12    v_incentive := CASE v_rating
+ 13                     WHEN 'A' THEN 30000
+ 14                     WHEN 'B' THEN 20000
+ 15                     WHEN 'C' THEN 10000
+ 16                     ELSE 0
+ 17                   END;
+ 18    RETURN v_incentive;
+ 19  END;
+ 20  /
+
+Function created.
+
+SQL> 
+SQL> DECLARE
+  2    p_id VARCHAR2(10) := '&project_id';
+  3    v_incentive NUMBER;
+  4  BEGIN
+  5    v_incentive := get_incentive(p_id);
+  6    dbms_output.put_line('Incentive for project ' || p_id || ' is: ' || v_incentive);
+  7  END;
+  8  /
+Enter value for project_id: P2
+old   2:   p_id VARCHAR2(10) := '&project_id';
+new   2:   p_id VARCHAR2(10) := 'P2';
+DECLARE
+*
+ERROR at line 1:
+ORA-01403: no data found 
+ORA-06512: at "DSE095.GET_INCENTIVE", line 7 
+ORA-06512: at line 5 
+
+
+SQL> select * from work_exp;
+
+   EMPCODE PRJ WORK_EXPERIENCE CLI R                                            
+---------- --- --------------- --- -                                            
+       100 P1               20 C1  A                                            
+       100 P3               15 C3  A                                            
+       101 P1               16 C1  A                                            
+       102 P2               18 C2  B                                            
+       102 P1               18 C1  A                                            
+       108 P2               12 C2  C                                            
+       106 P3               20 C3  C                                            
+       106 P4               10 C4  C                                            
+       105 P2               19 C2  B                                            
+       110 P4               12 C4  B                                            
+       110 P5               16 C8  A                                            
+
+   EMPCODE PRJ WORK_EXPERIENCE CLI R                                            
+---------- --- --------------- --- -                                            
+       105 P5                5 C5  C                                            
+       101 P5                5 C5  C                                            
+       102 P7               20 C10 A                                            
+       105 P8               15 C11 B                                            
+
+15 rows selected.
+
+SQL> 
+SQL> CREATE OR REPLACE FUNCTION get_incentive(p_prjid VARCHAR2)
+  2    RETURN NUMBER
+  3  IS
+  4    v_rating work_exp.rating%TYPE;
+  5    v_incentive NUMBER;
+  6  BEGIN
+  7    SELECT rating
+  8      INTO v_rating
+  9      FROM work_exp
+ 10     WHERE prjid = p_prjid AND ROWNUM = 1;
+ 11  
+ 12    v_incentive := CASE v_rating
+ 13                     WHEN 'A' THEN 30000
+ 14                     WHEN 'B' THEN 20000
+ 15                     WHEN 'C' THEN 10000
+ 16                     ELSE 0
+ 17                   END;
+ 18    RETURN v_incentive;
+ 19  END;
+ 20  /
+
+Function created.
+
+SQL> 
+SQL> DECLARE
+  2    p_id VARCHAR2(10) := '&project_id';
+  3    v_incentive NUMBER;
+  4  BEGIN
+  5    v_incentive := get_incentive(p_id);
+  6    dbms_output.put_line('Incentive for project ' || p_id || ' is: ' || v_incentive);
+  7  END;
+  8  /
+Enter value for project_id: P2
+old   2:   p_id VARCHAR2(10) := '&project_id';
+new   2:   p_id VARCHAR2(10) := 'P2';
+DECLARE
+*
+ERROR at line 1:
+ORA-01403: no data found 
+ORA-06512: at "DSE095.GET_INCENTIVE", line 7 
+ORA-06512: at line 5 
+
+
+SQL> CREATE OR REPLACE FUNCTION get_clients_by_country(p_country_code VARCHAR2)
+  2    RETURN VARCHAR2
+  3  IS
+  4    v_clients VARCHAR2(200);
+  5  BEGIN
+  6    SELECT LISTAGG(name, ', ') WITHIN GROUP (ORDER BY name)
+  7      INTO v_clients
+  8      FROM client
+  9     WHERE phone LIKE p_country_code || '-%';
+ 10  
+ 11    RETURN v_clients;
+ 12  END;
+ 13  /
+
+Function created.
+
+SQL> 
+SQL> DECLARE
+  2    v_result VARCHAR2(200);
+  3  BEGIN
+  4    v_result := get_clients_by_country('&country_code');
+  5    dbms_output.put_line('Clients from ' || '&country_code' || ': ' || v_result);
+  6  END;
+  7  /
+Enter value for country_code: +91
+old   4:   v_result := get_clients_by_country('&country_code');
+new   4:   v_result := get_clients_by_country('+91');
+Enter value for country_code: +91
+old   5:   dbms_output.put_line('Clients from ' || '&country_code' || ': ' || v_result);
+new   5:   dbms_output.put_line('Clients from ' || '+91' || ': ' || v_result);
+Clients from +91: ABT, BB, LTS                                                  
+
+PL/SQL procedure successfully completed.
+
+SQL> CREATE OR REPLACE FUNCTION generate_email(p_empno NUMBER)
+  2  RETURN VARCHAR2
+  3  IS
+  4    v_name varchar2(20);
+  5  BEGIN
+  6    select name into v_name from emp where empcode = p_empno;
+  7    RETURN LOWER(v_name) || '_' || TO_CHAR(p_empno) || '@digisol.com';
+  8  END;
+  9  /
+
+Function created.
+
+SQL> 
+SQL> DECLARE
+  2    v_email VARCHAR2(50);
+  3    v_empcode number := &empcode;
+  4  BEGIN
+  5    v_email := generate_email(v_empcode);
+  6    dbms_output.put_line('Generated Email: ' || v_email);
+  7  END
+  8  /
+Enter value for empcode: 101
+old   3:   v_empcode number := &empcode;
+new   3:   v_empcode number := 101;
+END
+  *
+ERROR at line 7:
+ORA-06550: line 7, column 3: 
+PLS-00103: Encountered the symbol "end-of-file" when expecting one of the 
+following: 
+; <an identifier> <a double-quoted delimited-identifier> 
+The symbol ";" was substituted for "end-of-file" to continue. 
+
+
+SQL> CREATE OR REPLACE FUNCTION generate_email(p_empno NUMBER)
+  2  RETURN VARCHAR2
+  3  IS
+  4    v_name varchar2(20);
+  5  BEGIN
+  6    select name into v_name from emp where empcode = p_empno;
+  7    RETURN LOWER(v_name) || '_' || TO_CHAR(p_empno) || '@digisol.com';
+  8  END;
+  9  /
+
+Function created.
+
+SQL> 
+SQL> DECLARE
+  2    v_email VARCHAR2(50);
+  3    v_empcode number := &empcode;
+  4  BEGIN
+  5    v_email := generate_email(v_empcode);
+  6    dbms_output.put_line('Generated Email: ' || v_email);
+  7  END;
+  8  /
+Enter value for empcode: 101
+old   3:   v_empcode number := &empcode;
+new   3:   v_empcode number := 101;
+Generated Email: ravi_101@digisol.com                                           
+
+PL/SQL procedure successfully completed.
+
+SQL> select * from work_exp where prjid='P1';
+
+   EMPCODE PRJ WORK_EXPERIENCE CLI R                                            
+---------- --- --------------- --- -                                            
+       100 P1               20 C1  A                                            
+       101 P1               16 C1  A                                            
+       102 P1               18 C1  A                                            
+
+SQL> select * from work_exp where prjid='P2';
+
+   EMPCODE PRJ WORK_EXPERIENCE CLI R                                            
+---------- --- --------------- --- -                                            
+       102 P2               18 C2  B                                            
+       105 P2               19 C2  B                                            
+       108 P2               12 C2  C                                            
+
+SQL> spool off;

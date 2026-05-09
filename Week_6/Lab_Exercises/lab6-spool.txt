@@ -1,0 +1,656 @@
+SQL> select E.NAME, (select count(W.PRJID) from WORK_EXP W where W.EMPCODE=E.EMPCODE) as "Number of Projects" from EMP E;
+
+NAME       Number of Projects
+---------- ------------------
+RAJESH                      2
+RAVI                        2
+VIJAY                       3
+AJAY                        1
+BHASKAR                     2
+RAJ                         2
+MANISH                      3
+PRASAD                      0
+PRAYAS                      0
+ABHINDRA                    0
+
+10 rows selected.
+
+SQL> spool off
+SQL> select upper(NAME) from EMP;
+
+UPPER(NAME
+----------
+RAJESH
+RAVI
+VIJAY
+AJAY
+BHASKAR
+RAJ
+MANISH
+PRASAD
+PRAYAS
+ABHINDRA
+
+10 rows selected.
+
+SQL> select lower(NAME) from EMP;
+
+LOWER(NAME
+----------
+rajesh
+ravi
+vijay
+ajay
+bhaskar
+raj
+manish
+prasad
+prayas
+abhindra
+
+10 rows selected.
+
+SQL> select concat(upper(substring(NAME, 1, 1)), lower((substring(NAME, 1, length(NAME)))));
+select concat(upper(substring(NAME, 1, 1)), lower((substring(NAME, 1, length(NAME)))))
+                                                                                     *
+ERROR at line 1:
+ORA-00923: FROM keyword not found where expected
+
+
+SQL> select concat(upper(substring(NAME, 1, 1)), lower((substring(NAME, 1, length(NAME))))) from EMP;
+select concat(upper(substring(NAME, 1, 1)), lower((substring(NAME, 1, length(NAME))))) from EMP
+                                                   *
+ERROR at line 1:
+ORA-00904: "SUBSTRING": invalid identifier
+
+
+SQL> select concat(upper(substring(NAME, 1, 1)), lower(substring(NAME, 1, length(NAME)))) from EMP;
+select concat(upper(substring(NAME, 1, 1)), lower(substring(NAME, 1, length(NAME)))) from EMP
+                                                  *
+ERROR at line 1:
+ORA-00904: "SUBSTRING": invalid identifier
+
+
+SQL> select concat(upper(substring(NAME, 1, 1)), lower(substring(NAME, 2, length(NAME)))) from EMP;
+select concat(upper(substring(NAME, 1, 1)), lower(substring(NAME, 2, length(NAME)))) from EMP
+                                                  *
+ERROR at line 1:
+ORA-00904: "SUBSTRING": invalid identifier
+
+
+SQL> select concat(upper(substring(NAME, 1, 1)), lower(substring(NAME, 2, length(NAME)))) from EMP;
+select concat(upper(substring(NAME, 1, 1)), lower(substring(NAME, 2, length(NAME)))) from EMP
+                                                  *
+ERROR at line 1:
+ORA-00904: "SUBSTRING": invalid identifier
+
+
+SQL> select concat(upper(substr(NAME, 1, 1)), lower(substr(NAME, 2, length(NAME)))) from EMP;
+
+CONCAT(UPPER(SUBSTR(NAME,1,1)),LOWER(SUB
+----------------------------------------
+Rajesh
+Ravi
+Vijay
+Ajay
+Bhaskar
+Raj
+Manish
+Prasad
+Prayas
+Abhindra
+
+10 rows selected.
+
+SQL> select concat(upper(substr(NAME, 1, 1)), lower(substr(NAME, 2, length(NAME)))) as Capitalized from EMP;
+
+CAPITALIZED
+----------------------------------------
+Rajesh
+Ravi
+Vijay
+Ajay
+Bhaskar
+Raj
+Manish
+Prasad
+Prayas
+Abhindra
+
+10 rows selected.
+
+SQL> select NAME || ' as ' || DESIGNATION from EMP;
+
+NAME||'AS'||DESIGNATION
+----------------------------------
+RAJESH as DEVELOPER
+RAVI as PROJECT LEADER
+VIJAY as PROJECT MANAGER
+AJAY as TECHNICAL HEAD
+BHASKAR as PROJECT DIRECTOR
+RAJ as PROJECT LEADER
+MANISH as DEVELOPER
+PRASAD as CEO
+PRAYAS as DEVELOPER
+ABHINDRA as PROJECT MANAGER
+
+10 rows selected.
+
+SQL> select NAME || ' works as ' || DESIGNATION as Description from EMP;
+
+DESCRIPTION
+----------------------------------------
+RAJESH works as DEVELOPER
+RAVI works as PROJECT LEADER
+VIJAY works as PROJECT MANAGER
+AJAY works as TECHNICAL HEAD
+BHASKAR works as PROJECT DIRECTOR
+RAJ works as PROJECT LEADER
+MANISH works as DEVELOPER
+PRASAD works as CEO
+PRAYAS works as DEVELOPER
+ABHINDRA works as PROJECT MANAGER
+
+10 rows selected.
+
+SQL> select lpad(SALARy, 10, '*') from EMP;
+
+LPAD(SALARY,10,'*')
+----------------------------------------
+
+
+
+
+
+
+
+
+****157500
+****180000
+
+10 rows selected.
+
+SQL> select lpad(SALARY, 10, '*') as SALARY from EMP;
+
+SALARY
+----------------------------------------
+
+
+
+
+
+
+
+
+****157500
+****180000
+
+10 rows selected.
+
+SQL> select rpad(SALARY, 10, '*') as SALARY from EMP;
+
+SALARY
+----------------------------------------
+
+
+
+
+
+
+
+
+157500****
+180000****
+
+10 rows selected.
+
+SQL> select NAME, length(NAME) as LENGTH from EMP;
+
+NAME           LENGTH
+---------- ----------
+RAJESH              6
+RAVI                4
+VIJAY               5
+AJAY                4
+BHASKAR             7
+RAJ                 3
+MANISH              6
+PRASAD              6
+PRAYAS              6
+ABHINDRA            8
+
+10 rows selected.
+
+SQL> select substr(EMAIL, 3, 9) as EMAIL_PART from EMP;
+
+EMAIL_PART
+------------------------------------
+jesh@digi
+vi@digiso
+jay@digis
+ay@digiso
+askar@dig
+j@digisol
+nish@digi
+asad@digi
+ayas@digi
+hindra@di
+
+10 rows selected.
+
+SQL> select replace(EMAIL, 'digisol', 'digitech') as MODIFIED_EMAIL from EMP;
+
+MODIFIED_EMAIL
+--------------------------------------------------------------------------------
+rajesh@digitech.com
+ravi@digitech.com
+vijay@digitech.com
+ajay@digitech.com
+bhaskar@digitech.com
+raj@digitech.com
+manish@digitech.com
+prasad@digitech.com
+prayas@digitech.com
+abhindra@digitech.com
+
+10 rows selected.
+
+SQL> select concat(E.NAME,F.DEP_NAME) as CONCATTED from EMP E join FAMILY_DEPENDENTS F on E.EMPCODE = F.EMPNO;
+
+CONCATTED
+------------------------------
+RAJESHAJITH
+RAJESHPRITHVI
+RAVIAAKANKSH
+RAVIAARYA
+RAVIANITHA
+VIJAYSAI
+MANISHPRIYA
+
+7 rows selected.
+
+SQL> select CLIENTID, length(CLIENTID) as LENGTH from CLIENT;
+
+CLI     LENGTH
+--- ----------
+C10          3
+C11          3
+C2           3
+C3           3
+C4           3
+C5           3
+C6           3
+C7           3
+C8           3
+C9           3
+
+10 rows selected.
+
+SQL> select rtrim(CLIENTID), length(CLIENTID) as LENGTH from CLIENT;
+
+RTR     LENGTH
+--- ----------
+C10          3
+C11          3
+C2           3
+C3           3
+C4           3
+C5           3
+C6           3
+C7           3
+C8           3
+C9           3
+
+10 rows selected.
+
+SQL> select rtrim(CLIENTID), length(rtrim(CLIENTID)) as LENGTH from CLIENT;
+
+RTR     LENGTH
+--- ----------
+C10          3
+C11          3
+C2           2
+C3           2
+C4           2
+C5           2
+C6           2
+C7           2
+C8           2
+C9           2
+
+10 rows selected.
+
+SQL> select ltrim(CLIENTID), length(ltrim(CLIENTID)) as LENGTH from CLIENT;
+
+LTR     LENGTH
+--- ----------
+C10          3
+C11          3
+C2           3
+C3           3
+C4           3
+C5           3
+C6           3
+C7           3
+C8           3
+C9           3
+
+10 rows selected.
+
+SQL> select trim(CLIENTID), length(trim(CLIENTID)) as LENGTH from CLIENT;
+
+TRI     LENGTH
+--- ----------
+C10          3
+C11          3
+C2           2
+C3           2
+C4           2
+C5           2
+C6           2
+C7           2
+C8           2
+C9           2
+
+10 rows selected.
+
+SQL> ASCII('A'), CHR(65);
+SP2-0734: unknown command beginning "ASCII('A')..." - rest of line ignored.
+SQL> select ASCII('A'), CHR(65);
+select ASCII('A'), CHR(65)
+                         *
+ERROR at line 1:
+ORA-00923: FROM keyword not found where expected
+
+
+SQL> dbms_output.print_line(ASCII('A'), CHR(65));
+SP2-0734: unknown command beginning "dbms_outpu..." - rest of line ignored.
+SQL> select ASCII('A'), CHR(65) from EMP;
+
+ASCII('A') C
+---------- -
+        65 A
+        65 A
+        65 A
+        65 A
+        65 A
+        65 A
+        65 A
+        65 A
+        65 A
+        65 A
+
+10 rows selected.
+
+SQL> select ASCII('A'), CHR(65) from dual;
+
+ASCII('A') C
+---------- -
+        65 A
+
+SQL> select ASCII('A') as ASCII, CHR(65) as CHAR from dual;
+select ASCII('A') as ASCII, CHR(65) as CHAR from dual
+                                       *
+ERROR at line 1:
+ORA-00923: FROM keyword not found where expected
+
+
+SQL> select ASCII('A') as ASCII, CHR(65) as CHR from dual;
+
+     ASCII C
+---------- -
+        65 A
+
+SQL> select truncate(123.456, 2);
+select truncate(123.456, 2)
+                          *
+ERROR at line 1:
+ORA-00923: FROM keyword not found where expected
+
+
+SQL> select truncate(123.456, 2) from dual;
+select truncate(123.456, 2) from dual
+       *
+ERROR at line 1:
+ORA-00904: "TRUNCATE": invalid identifier
+
+
+SQL> select trunc(123.456, 2);
+select trunc(123.456, 2)
+                       *
+ERROR at line 1:
+ORA-00923: FROM keyword not found where expected
+
+
+SQL> select trunc(123.456, 2) from dual;
+
+TRUNC(123.456,2)
+----------------
+          123.45
+
+SQL> select trunc(123.456, 2) as TRUNCATED from dual;
+
+ TRUNCATED
+----------
+    123.45
+
+SQL> select sqrt(9), power(9, 2), power(9, 5) from dual;
+
+   SQRT(9) POWER(9,2) POWER(9,5)
+---------- ---------- ----------
+         3         81      59049
+
+SQL> select round(123.456, 2) as ROUNDED from dual;
+
+   ROUNDED
+----------
+    123.46
+
+SQL> select abs(-123), rem(123, 10) from dual;
+select abs(-123), rem(123, 10) from dual
+                  *
+ERROR at line 1:
+ORA-00904: "REM": invalid identifier
+
+
+SQL> select abs(-123), mod(123, 10) from dual;
+
+ ABS(-123) MOD(123,10)
+---------- -----------
+       123           3
+
+SQL> select floor(234.36), ceil(-234.26) from dual;
+
+FLOOR(234.36) CEIL(-234.26)
+------------- -------------
+          234          -234
+
+SQL> select to_char(START_DATE, 'DD-Month-YYYY') as START, to_char(END_DATE, 'DD-Month-YYYY') as END from PRJ_DETAILS;
+select to_char(START_DATE, 'DD-Month-YYYY') as START, to_char(END_DATE, 'DD-Month-YYYY') as END from PRJ_DETAILS
+                                               *
+ERROR at line 1:
+ORA-00923: FROM keyword not found where expected
+
+
+SQL> select to_char(START_DATE, 'DD-Month-YYYY'), to_char(END_DATE, 'DD-Month-YYYY') from PRJ_DETAILS;
+
+TO_CHAR(START_DATE,'DD-MONTH-YYYY')
+--------------------------------------------
+TO_CHAR(END_DATE,'DD-MONTH-YYYY')
+--------------------------------------------
+01-January  -2024
+31-December -2024
+
+01-June     -2023
+01-June     -2024
+
+10-January  -2020
+11-October  -2022
+
+
+TO_CHAR(START_DATE,'DD-MONTH-YYYY')
+--------------------------------------------
+TO_CHAR(END_DATE,'DD-MONTH-YYYY')
+--------------------------------------------
+01-January  -2019
+10-July     -2021
+
+03-September-2021
+10-October  -2023
+
+28-February -2020
+09-June     -2021
+
+
+TO_CHAR(START_DATE,'DD-MONTH-YYYY')
+--------------------------------------------
+TO_CHAR(END_DATE,'DD-MONTH-YYYY')
+--------------------------------------------
+07-August   -2018
+04-February -2020
+
+21-February -2022
+07-August   -2023
+
+10-January  -2019
+12-December -2021
+
+
+TO_CHAR(START_DATE,'DD-MONTH-YYYY')
+--------------------------------------------
+TO_CHAR(END_DATE,'DD-MONTH-YYYY')
+--------------------------------------------
+05-March    -2020
+18-November -2023
+
+
+10 rows selected.
+
+SQL> select to_char(START_DATE, 'DD-Month-YYYY') as S, to_char(END_DATE, 'DD-Month-YYYY') as E from PRJ_DETAILS;
+
+S
+--------------------------------------------
+E
+--------------------------------------------
+01-January  -2024
+31-December -2024
+
+01-June     -2023
+01-June     -2024
+
+10-January  -2020
+11-October  -2022
+
+
+S
+--------------------------------------------
+E
+--------------------------------------------
+01-January  -2019
+10-July     -2021
+
+03-September-2021
+10-October  -2023
+
+28-February -2020
+09-June     -2021
+
+
+S
+--------------------------------------------
+E
+--------------------------------------------
+07-August   -2018
+04-February -2020
+
+21-February -2022
+07-August   -2023
+
+10-January  -2019
+12-December -2021
+
+
+S
+--------------------------------------------
+E
+--------------------------------------------
+05-March    -2020
+18-November -2023
+
+
+10 rows selected.
+
+SQL> select to_char(ACTUAL_END_DATE, 'Month-YYYY') as CLOSE_DATE from PRJ_DETAILS;
+
+CLOSE_DATE
+-----------------------------------------
+December -2024
+June     -2024
+
+December -2021
+
+January  -2022
+November -2020
+
+January  -2022
+November -2023
+
+10 rows selected.
+
+SQL> select to_char(START_DATE, 'Month-Day-Year') from PRJ_DETAILS;
+
+TO_CHAR(START_DATE,'MONTH-DAY-YEAR')
+--------------------------------------------------------------------------------
+January  -Monday   -Twenty Twenty-Four
+June     -Thursday -Twenty Twenty-Three
+January  -Friday   -Twenty Twenty
+January  -Tuesday  -Twenty Nineteen
+September-Friday   -Twenty Twenty-One
+February -Friday   -Twenty Twenty
+August   -Tuesday  -Twenty Eighteen
+February -Monday   -Twenty Twenty-Two
+January  -Thursday -Twenty Nineteen
+March    -Thursday -Twenty Twenty
+
+10 rows selected.
+SQL> select PRJ_NAME, MONTHS from PRJ_DETAILS P, (select PRJID as ID, MONTHS_BETWEEN(ACTUAL_END_DATE, START_DATE) as MONTHS from PRJ_DETAILS) where ID = P.PRJID;
+
+PRJ_NAME       MONTHS                                                           
+---------- ----------                                                           
+Alpha      11.9677419                                                           
+Beta               12                                                           
+SPYDER                                                                          
+APOLLO     35.9354839                                                           
+UNICORN                                                                         
+ZEUS       22.4193548                                                           
+JUPITOR    26.8064516                                                           
+MARS                                                                            
+SATURN     36.1612903                                                           
+VENUS      44.6451613                                                           
+
+10 rows selected.
+
+SQL> select PRJ_NAME, END_DATE, ADD_MONTHS(END_DATE, 2) as TWO_MONTHS_AFTER_END from PRJ_DETAILS;
+
+PRJ_NAME   END_DATE  TWO_MONTH                                                  
+---------- --------- ---------                                                  
+Alpha      31-DEC-24 28-FEB-25                                                  
+Beta       01-JUN-24 01-AUG-24                                                  
+SPYDER     11-OCT-22 11-DEC-22                                                  
+APOLLO     10-JUL-21 10-SEP-21                                                  
+UNICORN    10-OCT-23 10-DEC-23                                                  
+ZEUS       09-JUN-21 09-AUG-21                                                  
+JUPITOR    04-FEB-20 04-APR-20                                                  
+MARS       07-AUG-23 07-OCT-23                                                  
+SATURN     12-DEC-21 12-FEB-22                                                  
+VENUS      18-NOV-23 18-JAN-24                                                  
+
+10 rows selected.
+
+SQL> select NEXT_DAY(SYSDATE, 'THURSDAY') as NEXT_THURSDAY from dual;
+
+NEXT_THUR                                                                       
+---------                                                                       
+27-FEB-25                                                                       
+
+SQL> spool off;

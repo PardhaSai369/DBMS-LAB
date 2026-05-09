@@ -1,0 +1,1002 @@
+SQL> CREATE TRIGGER check_salary_increment
+  2  BEFORE UPDATE ON e
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	valid_increment NUMBER;
+  6  	valid_range_start NUMBER;
+  7  	valid_range_end NUMBER;
+  8  BEGIN
+  9      IF NEW.designation = 'DEVELOPER' THEN
+ 10          SET valid_increment = 1000;
+ 11          SET valid_range_start = 97000;
+ 12          SET valid_range_end = 120000;
+ 13      ELSIF NEW.designation = 'PROJECT LEADER' THEN
+ 14          SET valid_increment = 2000;
+ 15          SET valid_range_start = 110000;
+ 16          SET valid_range_end = 140000;
+ 17      ELSIF NEW.designation = 'PROJECT MANAGER' THEN
+ 18          IF OLD.basic_salary < 180000 THEN
+ 19              SET valid_increment = 3000;
+ 20              SET valid_range_start = 120000;
+ 21              SET valid_range_end = 160000;
+ 22          ELSE
+ 23              SET valid_increment = 5000;
+ 24              SET valid_range_start = 180000;
+ 25              SET valid_range_end = 250000;
+ 26          END IF;
+ 27      ELSIF NEW.designation = 'TECHNICAL HEAD' THEN
+ 28          SET valid_increment = 3000;
+ 29          SET valid_range_start = 140000;
+ 30          SET valid_range_end = 200000;
+ 31      ELSIF NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32          SET valid_increment = 10000;
+ 33          SET valid_range_start = 210000;
+ 34          SET valid_range_end = 270000;
+ 35      ELSIF NEW.designation = 'CEO' THEN
+ 36          SET valid_increment = 20000;
+ 37          SET valid_range_start = 220000;
+ 38          SET valid_range_end = 300000;
+ 39      ELSE
+ 40          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid designation';
+ 41      END IF;
+ 42      IF (NEW.basic_salary - OLD.basic_salary) != valid_increment THEN
+ 43          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid salary increment';
+ 44      END IF;
+ 45      IF NEW.basic_salary < valid_range_start OR NEW.basic_salary > valid_range_end THEN
+ 46          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New basic salary out of range';
+ 47      END IF;
+ 48  END;
+ 49  /
+BEFORE UPDATE ON e
+                 *
+ERROR at line 2:
+ORA-00942: table or view does not exist 
+
+
+SQL> CREATE TRIGGER check_salary_increment
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	valid_increment NUMBER;
+  6  	valid_range_start NUMBER;
+  7  	valid_range_end NUMBER;
+  8  BEGIN
+  9      IF NEW.designation = 'DEVELOPER' THEN
+ 10          SET valid_increment = 1000;
+ 11          SET valid_range_start = 97000;
+ 12          SET valid_range_end = 120000;
+ 13      ELSIF NEW.designation = 'PROJECT LEADER' THEN
+ 14          SET valid_increment = 2000;
+ 15          SET valid_range_start = 110000;
+ 16          SET valid_range_end = 140000;
+ 17      ELSIF NEW.designation = 'PROJECT MANAGER' THEN
+ 18          IF OLD.basic_salary < 180000 THEN
+ 19              SET valid_increment = 3000;
+ 20              SET valid_range_start = 120000;
+ 21              SET valid_range_end = 160000;
+ 22          ELSE
+ 23              SET valid_increment = 5000;
+ 24              SET valid_range_start = 180000;
+ 25              SET valid_range_end = 250000;
+ 26          END IF;
+ 27      ELSIF NEW.designation = 'TECHNICAL HEAD' THEN
+ 28          SET valid_increment = 3000;
+ 29          SET valid_range_start = 140000;
+ 30          SET valid_range_end = 200000;
+ 31      ELSIF NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32          SET valid_increment = 10000;
+ 33          SET valid_range_start = 210000;
+ 34          SET valid_range_end = 270000;
+ 35      ELSIF NEW.designation = 'CEO' THEN
+ 36          SET valid_increment = 20000;
+ 37          SET valid_range_start = 220000;
+ 38          SET valid_range_end = 300000;
+ 39      ELSE
+ 40          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid designation';
+ 41      END IF;
+ 42      IF (NEW.basic_salary - OLD.basic_salary) != valid_increment THEN
+ 43          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid salary increment';
+ 44      END IF;
+ 45      IF NEW.basic_salary < valid_range_start OR NEW.basic_salary > valid_range_end THEN
+ 46          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New basic salary out of range';
+ 47      END IF;
+ 48  END;
+ 49  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> CREATE TRIGGER valid_lead
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	v_total_exp NUMBER;
+  6  BEGIN
+  7  	SELECT SUM(skill_experience) INTO v_total_exp FROM emp_skill WHERE empno = OLD.empcode;
+  8  	IF NOT (OLD.designation in ('Project Leader', 'Project Manager') AND v_total_exp >= 18) THEN
+  9  		SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot assign the project leader'
+ 10  	END IF;
+ 11  END;
+ 12  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER VALID_LEAD:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+6/10     PLS-00103: Encountered the symbol "SQLSTATE" when expecting one        
+         of the following:                                                      
+         := . ( @ % ;                                                           
+                                                                                
+SQL> CREATE TRIGGER valid_lead
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	v_total_exp NUMBER;
+  6  BEGIN
+  7  	SELECT SUM(skill_experience) INTO v_total_exp FROM emp_skill WHERE empno = OLD.empcode;
+  8  	IF NOT (OLD.designation in ('Project Leader', 'Project Manager') AND v_total_exp >= 18) THEN
+  9  		RAISE_APPLICATION_ERROR(-20001, 'Cannot assign the project leader');
+ 10  	END IF;
+ 11  END;
+ 12  /
+CREATE TRIGGER valid_lead
+               *
+ERROR at line 1:
+ORA-04081: trigger 'VALID_LEAD' already exists 
+
+
+SQL> CREATE OR REPLACE TRIGGER valid_lead
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	v_total_exp NUMBER;
+  6  BEGIN
+  7  	SELECT SUM(skill_experience) INTO v_total_exp FROM emp_skill WHERE empno = OLD.empcode;
+  8  	IF NOT (OLD.designation in ('Project Leader', 'Project Manager') AND v_total_exp >= 18) THEN
+  9  		RAISE_APPLICATION_ERROR(-20001, 'Cannot assign the project leader');
+ 10  	END IF;
+ 11  END;
+ 12  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER VALID_LEAD:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+4/2      PL/SQL: SQL Statement ignored                                          
+4/77     PL/SQL: ORA-00904: "OLD"."EMPCODE": invalid identifier                 
+5/2      PL/SQL: Statement ignored                                              
+5/10     PLS-00201: identifier 'OLD.DESIGNATION' must be declared               
+SQL> CREATE OR REPLACE TRIGGER valid_lead
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	v_total_exp NUMBER;
+  6  BEGIN
+  7  	SELECT SUM(skill_experience) INTO v_total_exp FROM emp_skill WHERE empno = NEW.empcode;
+  8  	IF NOT (NEW.designation in ('Project Leader', 'Project Manager') AND v_total_exp >= 18) THEN
+  9  		RAISE_APPLICATION_ERROR(-20001, 'Cannot assign the project leader');
+ 10  	END IF;
+ 11  END;
+ 12  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER VALID_LEAD:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+4/2      PL/SQL: SQL Statement ignored                                          
+4/77     PL/SQL: ORA-00904: "NEW"."EMPCODE": invalid identifier                 
+5/2      PL/SQL: Statement ignored                                              
+5/13     PLS-00201: identifier 'NEW.DESIGNATION' must be declared               
+SQL> CREATE OR REPLACE TRIGGER valid_lead
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	v_total_exp NUMBER;
+  6  BEGIN
+  7  	SELECT SUM(skill_experience) INTO v_total_exp FROM emp_skill WHERE empno = :NEW.empcode;
+  8  	IF NOT (:NEW.designation in ('Project Leader', 'Project Manager') AND v_total_exp >= 18) THEN
+  9  		RAISE_APPLICATION_ERROR(-20001, 'Cannot assign the project leader');
+ 10  	END IF;
+ 11  END;
+ 12  /
+
+Trigger created.
+
+SQL> CREATE TRIGGER check_salary_increment
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	valid_increment NUMBER;
+  6  	valid_range_start NUMBER;
+  7  	valid_range_end NUMBER;
+  8  BEGIN
+  9      IF :NEW.designation = 'DEVELOPER' THEN
+ 10          SET valid_increment = 1000;
+ 11          SET valid_range_start = 97000;
+ 12          SET valid_range_end = 120000;
+ 13      ELSIF :NEW.designation = 'PROJECT LEADER' THEN
+ 14          SET valid_increment = 2000;
+ 15          SET valid_range_start = 110000;
+ 16          SET valid_range_end = 140000;
+ 17      ELSIF :NEW.designation = 'PROJECT MANAGER' THEN
+ 18          IF OLD.basic_salary < 180000 THEN
+ 19              SET valid_increment = 3000;
+ 20              SET valid_range_start = 120000;
+ 21              SET valid_range_end = 160000;
+ 22          ELSE
+ 23              SET valid_increment = 5000;
+ 24              SET valid_range_start = 180000;
+ 25              SET valid_range_end = 250000;
+ 26          END IF;
+ 27      ELSIF :NEW.designation = 'TECHNICAL HEAD' THEN
+ 28          SET valid_increment = 3000;
+ 29          SET valid_range_start = 140000;
+ 30          SET valid_range_end = 200000;
+ 31      ELSIF :NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32          SET valid_increment = 10000;
+ 33          SET valid_range_start = 210000;
+ 34          SET valid_range_end = 270000;
+ 35      ELSIF :NEW.designation = 'CEO' THEN
+ 36          SET valid_increment = 20000;
+ 37          SET valid_range_start = 220000;
+ 38          SET valid_range_end = 300000;
+ 39      ELSE
+ 40          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid designation';
+ 41      END IF;
+ 42      IF (:NEW.basic_salary - :OLD.basic_salary) != valid_increment THEN
+ 43          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid salary increment';
+ 44      END IF;
+ 45      IF :NEW.basic_salary < valid_range_start OR :NEW.basic_salary > valid_range_end THEN
+ 46          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New basic salary out of range';
+ 47      END IF;
+ 48  END;
+ 49  /
+CREATE TRIGGER check_salary_increment
+               *
+ERROR at line 1:
+ORA-04081: trigger 'CHECK_SALARY_INCREMENT' already exists 
+
+
+SQL> CREATE OR REPLACE TRIGGER check_salary_increment
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	valid_increment NUMBER;
+  6  	valid_range_start NUMBER;
+  7  	valid_range_end NUMBER;
+  8  BEGIN
+  9      IF :NEW.designation = 'DEVELOPER' THEN
+ 10          SET valid_increment = 1000;
+ 11          SET valid_range_start = 97000;
+ 12          SET valid_range_end = 120000;
+ 13      ELSIF :NEW.designation = 'PROJECT LEADER' THEN
+ 14          SET valid_increment = 2000;
+ 15          SET valid_range_start = 110000;
+ 16          SET valid_range_end = 140000;
+ 17      ELSIF :NEW.designation = 'PROJECT MANAGER' THEN
+ 18          IF OLD.basic_salary < 180000 THEN
+ 19              SET valid_increment = 3000;
+ 20              SET valid_range_start = 120000;
+ 21              SET valid_range_end = 160000;
+ 22          ELSE
+ 23              SET valid_increment = 5000;
+ 24              SET valid_range_start = 180000;
+ 25              SET valid_range_end = 250000;
+ 26          END IF;
+ 27      ELSIF :NEW.designation = 'TECHNICAL HEAD' THEN
+ 28          SET valid_increment = 3000;
+ 29          SET valid_range_start = 140000;
+ 30          SET valid_range_end = 200000;
+ 31      ELSIF :NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32          SET valid_increment = 10000;
+ 33          SET valid_range_start = 210000;
+ 34          SET valid_range_end = 270000;
+ 35      ELSIF :NEW.designation = 'CEO' THEN
+ 36          SET valid_increment = 20000;
+ 37          SET valid_range_start = 220000;
+ 38          SET valid_range_end = 300000;
+ 39      ELSE
+ 40          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid designation';
+ 41      END IF;
+ 42      IF (:NEW.basic_salary - :OLD.basic_salary) != valid_increment THEN
+ 43          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid salary increment';
+ 44      END IF;
+ 45      IF :NEW.basic_salary < valid_range_start OR :NEW.basic_salary > valid_range_end THEN
+ 46          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New basic salary out of range';
+ 47      END IF;
+ 48  END;
+ 49  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER CHECK_SALARY_INCREMENT:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+7/9      PL/SQL: SQL Statement ignored                                          
+7/13     PL/SQL: ORA-00922: missing or invalid option                           
+8/9      PL/SQL: SQL Statement ignored                                          
+8/13     PL/SQL: ORA-00922: missing or invalid option                           
+9/9      PL/SQL: SQL Statement ignored                                          
+9/13     PL/SQL: ORA-00922: missing or invalid option                           
+11/9     PL/SQL: SQL Statement ignored                                          
+11/13    PL/SQL: ORA-00922: missing or invalid option                           
+12/9     PL/SQL: SQL Statement ignored                                          
+12/13    PL/SQL: ORA-00922: missing or invalid option                           
+13/9     PL/SQL: SQL Statement ignored                                          
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+13/13    PL/SQL: ORA-00922: missing or invalid option                           
+16/13    PL/SQL: SQL Statement ignored                                          
+16/17    PL/SQL: ORA-00922: missing or invalid option                           
+17/13    PL/SQL: SQL Statement ignored                                          
+17/17    PL/SQL: ORA-00922: missing or invalid option                           
+18/13    PL/SQL: SQL Statement ignored                                          
+18/17    PL/SQL: ORA-00922: missing or invalid option                           
+20/13    PL/SQL: SQL Statement ignored                                          
+20/17    PL/SQL: ORA-00922: missing or invalid option                           
+SQL> CREATE OR REPLACE TRIGGER check_salary_increment
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	valid_increment NUMBER;
+  6  	valid_range_start NUMBER;
+  7  	valid_range_end NUMBER;
+  8  BEGIN
+  9      IF NEW.designation = 'DEVELOPER' THEN
+ 10          SET valid_increment = 1000;
+ 11          SET valid_range_start = 97000;
+ 12          SET valid_range_end = 120000;
+ 13      ELSIF NEW.designation = 'PROJECT LEADER' THEN
+ 14          SET valid_increment = 2000;
+ 15          SET valid_range_start = 110000;
+ 16          SET valid_range_end = 140000;
+ 17      ELSIF NEW.designation = 'PROJECT MANAGER' THEN
+ 18          IF OLD.basic_salary < 180000 THEN
+ 19              SET valid_increment = 3000;
+ 20              SET valid_range_start = 120000;
+ 21              SET valid_range_end = 160000;
+ 22          ELSE
+ 23              SET valid_increment = 5000;
+ 24              SET valid_range_start = 180000;
+ 25              SET valid_range_end = 250000;
+ 26          END IF;
+ 27      ELSIF NEW.designation = 'TECHNICAL HEAD' THEN
+ 28          SET valid_increment = 3000;
+ 29          SET valid_range_start = 140000;
+ 30          SET valid_range_end = 200000;
+ 31      ELSIF NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32          SET valid_increment = 10000;
+ 33          SET valid_range_start = 210000;
+ 34          SET valid_range_end = 270000;
+ 35      ELSIF NEW.designation = 'CEO' THEN
+ 36          SET valid_increment = 20000;
+ 37          SET valid_range_start = 220000;
+ 38          SET valid_range_end = 300000;
+ 39      ELSE
+ 40          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid designation';
+ 41      END IF;
+ 42      IF (:NEW.basic_salary - :OLD.basic_salary) != valid_increment THEN
+ 43          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid salary increment';
+ 44      END IF;
+ 45      IF NEW.basic_salary < valid_range_start OR NEW.basic_salary > valid_range_end THEN
+ 46          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New basic salary out of range';
+ 47      END IF;
+ 48  END;
+ 49  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER CHECK_SALARY_INCREMENT:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+7/9      PL/SQL: SQL Statement ignored                                          
+7/13     PL/SQL: ORA-00922: missing or invalid option                           
+8/9      PL/SQL: SQL Statement ignored                                          
+8/13     PL/SQL: ORA-00922: missing or invalid option                           
+9/9      PL/SQL: SQL Statement ignored                                          
+9/13     PL/SQL: ORA-00922: missing or invalid option                           
+11/9     PL/SQL: SQL Statement ignored                                          
+11/13    PL/SQL: ORA-00922: missing or invalid option                           
+12/9     PL/SQL: SQL Statement ignored                                          
+12/13    PL/SQL: ORA-00922: missing or invalid option                           
+13/9     PL/SQL: SQL Statement ignored                                          
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+13/13    PL/SQL: ORA-00922: missing or invalid option                           
+16/13    PL/SQL: SQL Statement ignored                                          
+16/17    PL/SQL: ORA-00922: missing or invalid option                           
+17/13    PL/SQL: SQL Statement ignored                                          
+17/17    PL/SQL: ORA-00922: missing or invalid option                           
+18/13    PL/SQL: SQL Statement ignored                                          
+18/17    PL/SQL: ORA-00922: missing or invalid option                           
+20/13    PL/SQL: SQL Statement ignored                                          
+20/17    PL/SQL: ORA-00922: missing or invalid option                           
+SQL> CREATE OR REPLACE TRIGGER check_salary_increment
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE valid_increment NUMBER;
+  5  DECLARE valid_range_start NUMBER;
+  6  DECLARE valid_range_end NUMBER;
+  7  BEGIN
+  8      IF NEW.designation = 'DEVELOPER' THEN
+  9          SET valid_increment = 1000;
+ 10          SET valid_range_start = 97000;
+ 11          SET valid_range_end = 120000;
+ 12      ELSIF NEW.designation = 'PROJECT LEADER' THEN
+ 13          SET valid_increment = 2000;
+ 14          SET valid_range_start = 110000;
+ 15          SET valid_range_end = 140000;
+ 16      ELSIF NEW.designation = 'PROJECT MANAGER' THEN
+ 17          IF OLD.basic_salary < 180000 THEN
+ 18              SET valid_increment = 3000;
+ 19              SET valid_range_start = 120000;
+ 20              SET valid_range_end = 160000;
+ 21          ELSE
+ 22              SET valid_increment = 5000;
+ 23              SET valid_range_start = 180000;
+ 24              SET valid_range_end = 250000;
+ 25          END IF;
+ 26      ELSIF NEW.designation = 'TECHNICAL HEAD' THEN
+ 27          SET valid_increment = 3000;
+ 28          SET valid_range_start = 140000;
+ 29          SET valid_range_end = 200000;
+ 30      ELSIF NEW.designation = 'PROJECT DIRECTOR' THEN
+ 31          SET valid_increment = 10000;
+ 32          SET valid_range_start = 210000;
+ 33          SET valid_range_end = 270000;
+ 34      ELSIF NEW.designation = 'CEO' THEN
+ 35          SET valid_increment = 20000;
+ 36          SET valid_range_start = 220000;
+ 37          SET valid_range_end = 300000;
+ 38      ELSE
+ 39          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid designation';
+ 40      END IF;
+ 41      IF (:NEW.basic_salary - :OLD.basic_salary) != valid_increment THEN
+ 42          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid salary increment';
+ 43      END IF;
+ 44      IF NEW.basic_salary < valid_range_start OR NEW.basic_salary > valid_range_end THEN
+ 45          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New basic salary out of range';
+ 46      END IF;
+ 47  END;
+ 48  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER CHECK_SALARY_INCREMENT:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+2/1      PLS-00103: Encountered the symbol "DECLARE" when expecting one of      
+         the following:                                                         
+         begin function pragma procedure subtype type <an identifier>           
+         <a double-quoted delimited-identifier> current cursor delete           
+         exists prior                                                           
+                                                                                
+SQL> CREATE OR REPLACE TRIGGER check_salary_increment
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	valid_increment NUMBER;
+  6  	valid_range_start NUMBER;
+  7  	valid_range_end NUMBER;
+  8  BEGIN
+  9      IF NEW.designation = 'DEVELOPER' THEN
+ 10          SET valid_increment = 1000;
+ 11          SET valid_range_start = 97000;
+ 12          SET valid_range_end = 120000;
+ 13      ELSIF NEW.designation = 'PROJECT LEADER' THEN
+ 14          SET valid_increment = 2000;
+ 15          SET valid_range_start = 110000;
+ 16          SET valid_range_end = 140000;
+ 17      ELSIF NEW.designation = 'PROJECT MANAGER' THEN
+ 18          IF OLD.basic_salary < 180000 THEN
+ 19              SET valid_increment = 3000;
+ 20              SET valid_range_start = 120000;
+ 21              SET valid_range_end = 160000;
+ 22          ELSE
+ 23              SET valid_increment = 5000;
+ 24              SET valid_range_start = 180000;
+ 25              SET valid_range_end = 250000;
+ 26          END IF;
+ 27      ELSIF NEW.designation = 'TECHNICAL HEAD' THEN
+ 28          SET valid_increment = 3000;
+ 29          SET valid_range_start = 140000;
+ 30          SET valid_range_end = 200000;
+ 31      ELSIF NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32          SET valid_increment = 10000;
+ 33          SET valid_range_start = 210000;
+ 34          SET valid_range_end = 270000;
+ 35      ELSIF NEW.designation = 'CEO' THEN
+ 36          SET valid_increment = 20000;
+ 37          SET valid_range_start = 220000;
+ 38          SET valid_range_end = 300000;
+ 39      ELSE
+ 40          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid designation';
+ 41      END IF;
+ 42      IF (:NEW.basic_salary - :OLD.basic_salary) != valid_increment THEN
+ 43          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid salary increment';
+ 44      END IF;
+ 45      IF NEW.basic_salary < valid_range_start OR NEW.basic_salary > valid_range_end THEN
+ 46          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New basic salary out of range';
+ 47      END IF;
+ 48  END;
+ 49  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER CHECK_SALARY_INCREMENT:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+7/9      PL/SQL: SQL Statement ignored                                          
+7/13     PL/SQL: ORA-00922: missing or invalid option                           
+8/9      PL/SQL: SQL Statement ignored                                          
+8/13     PL/SQL: ORA-00922: missing or invalid option                           
+9/9      PL/SQL: SQL Statement ignored                                          
+9/13     PL/SQL: ORA-00922: missing or invalid option                           
+11/9     PL/SQL: SQL Statement ignored                                          
+11/13    PL/SQL: ORA-00922: missing or invalid option                           
+12/9     PL/SQL: SQL Statement ignored                                          
+12/13    PL/SQL: ORA-00922: missing or invalid option                           
+13/9     PL/SQL: SQL Statement ignored                                          
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+13/13    PL/SQL: ORA-00922: missing or invalid option                           
+16/13    PL/SQL: SQL Statement ignored                                          
+16/17    PL/SQL: ORA-00922: missing or invalid option                           
+17/13    PL/SQL: SQL Statement ignored                                          
+17/17    PL/SQL: ORA-00922: missing or invalid option                           
+18/13    PL/SQL: SQL Statement ignored                                          
+18/17    PL/SQL: ORA-00922: missing or invalid option                           
+20/13    PL/SQL: SQL Statement ignored                                          
+20/17    PL/SQL: ORA-00922: missing or invalid option                           
+SQL> CREATE OR REPLACE TRIGGER check_salary_increment
+  2  BEFORE UPDATE ON emp
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	valid_increment NUMBER;
+  6  	valid_range_start NUMBER;
+  7  	valid_range_end NUMBER;
+  8  BEGIN
+  9      IF :NEW.designation = 'DEVELOPER' THEN
+ 10          SET valid_increment = 1000;
+ 11          SET valid_range_start = 97000;
+ 12          SET valid_range_end = 120000;
+ 13      ELSIF NEW.designation = 'PROJECT LEADER' THEN
+ 14          SET valid_increment = 2000;
+ 15          SET valid_range_start = 110000;
+ 16          SET valid_range_end = 140000;
+ 17      ELSIF NEW.designation = 'PROJECT MANAGER' THEN
+ 18          IF OLD.basic_salary < 180000 THEN
+ 19              SET valid_increment = 3000;
+ 20              SET valid_range_start = 120000;
+ 21              SET valid_range_end = 160000;
+ 22          ELSE
+ 23              SET valid_increment = 5000;
+ 24              SET valid_range_start = 180000;
+ 25              SET valid_range_end = 250000;
+ 26          END IF;
+ 27      ELSIF NEW.designation = 'TECHNICAL HEAD' THEN
+ 28          SET valid_increment = 3000;
+ 29          SET valid_range_start = 140000;
+ 30          SET valid_range_end = 200000;
+ 31      ELSIF NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32          SET valid_increment = 10000;
+ 33          SET valid_range_start = 210000;
+ 34          SET valid_range_end = 270000;
+ 35      ELSIF NEW.designation = 'CEO' THEN
+ 36          SET valid_increment = 20000;
+ 37          SET valid_range_start = 220000;
+ 38          SET valid_range_end = 300000;
+ 39      ELSE
+ 40          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid designation';
+ 41      END IF;
+ 42      IF (:NEW.basic_salary - :OLD.basic_salary) != valid_increment THEN
+ 43          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid salary increment';
+ 44      END IF;
+ 45      IF NEW.basic_salary < valid_range_start OR NEW.basic_salary > valid_range_end THEN
+ 46          SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New basic salary out of range';
+ 47      END IF;
+ 48  END;
+ 49  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER CHECK_SALARY_INCREMENT:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+7/9      PL/SQL: SQL Statement ignored                                          
+7/13     PL/SQL: ORA-00922: missing or invalid option                           
+8/9      PL/SQL: SQL Statement ignored                                          
+8/13     PL/SQL: ORA-00922: missing or invalid option                           
+9/9      PL/SQL: SQL Statement ignored                                          
+9/13     PL/SQL: ORA-00922: missing or invalid option                           
+11/9     PL/SQL: SQL Statement ignored                                          
+11/13    PL/SQL: ORA-00922: missing or invalid option                           
+12/9     PL/SQL: SQL Statement ignored                                          
+12/13    PL/SQL: ORA-00922: missing or invalid option                           
+13/9     PL/SQL: SQL Statement ignored                                          
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+13/13    PL/SQL: ORA-00922: missing or invalid option                           
+16/13    PL/SQL: SQL Statement ignored                                          
+16/17    PL/SQL: ORA-00922: missing or invalid option                           
+17/13    PL/SQL: SQL Statement ignored                                          
+17/17    PL/SQL: ORA-00922: missing or invalid option                           
+18/13    PL/SQL: SQL Statement ignored                                          
+18/17    PL/SQL: ORA-00922: missing or invalid option                           
+20/13    PL/SQL: SQL Statement ignored                                          
+20/17    PL/SQL: ORA-00922: missing or invalid option                           
+SQL> CREATE OR REPLACE TRIGGER check_salary_increment
+  2    BEFORE UPDATE ON emp
+  3    FOR EACH ROW
+  4    DECLARE
+  5       valid_increment NUMBER;
+  6       valid_range_start NUMBER;
+  7       valid_range_end NUMBER;
+  8    BEGIN
+  9        IF :NEW.designation = 'DEVELOPER' THEN
+ 10            valid_increment := 1000;
+ 11            valid_range_start := 97000;
+ 12            valid_range_end := 120000;
+ 13        ELSIF :NEW.designation = 'PROJECT LEADER' THEN
+ 14            valid_increment := 2000;
+ 15            valid_range_start := 110000;
+ 16            valid_range_end := 140000;
+ 17        ELSIF :NEW.designation = 'PROJECT MANAGER' THEN
+ 18            IF :OLD.basic_salary < 180000 THEN
+ 19                valid_increment := 3000;
+ 20                valid_range_start := 120000;
+ 21                valid_range_end := 160000;
+ 22            ELSE
+ 23                valid_increment := 5000;
+ 24                valid_range_start := 180000;
+ 25                valid_range_end := 250000;
+ 26            END IF;
+ 27        ELSIF :NEW.designation = 'TECHNICAL HEAD' THEN
+ 28            valid_increment := 3000;
+ 29            valid_range_start := 140000;
+ 30            valid_range_end := 200000;
+ 31        ELSIF :NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32            valid_increment := 10000;
+ 33            valid_range_start := 210000;
+ 34            valid_range_end := 270000;
+ 35        ELSIF :NEW.designation = 'CEO' THEN
+ 36            valid_increment := 20000;
+ 37            valid_range_start := 220000;
+ 38            valid_range_end := 300000;
+ 39        ELSE
+ 40            RAISE_APPLICATION_ERROR(-20001, 'Invalid designation');
+ 41        END IF;
+ 42  
+ 43        IF (:NEW.basic_salary - :OLD.basic_salary) != valid_increment THEN
+ 44            RAISE_APPLICATION_ERROR(-20002, 'Invalid salary increment');
+ 45        END IF;
+ 46  
+ 47        IF :NEW.basic_salary < valid_range_start OR :NEW.basic_salary > valid_range_end THEN
+ 48            RAISE_APPLICATION_ERROR(-20003, 'New basic salary out of range');
+ 49        END IF;
+ 50    END;
+ 51  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER CHECK_SALARY_INCREMENT:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+15/14    PLS-00049: bad bind variable 'OLD.BASIC_SALARY'                        
+40/11    PLS-00049: bad bind variable 'NEW.BASIC_SALARY'                        
+40/31    PLS-00049: bad bind variable 'OLD.BASIC_SALARY'                        
+44/10    PLS-00049: bad bind variable 'NEW.BASIC_SALARY'                        
+44/51    PLS-00049: bad bind variable 'NEW.BASIC_SALARY'                        
+SQL> CREATE OR REPLACE TRIGGER check_salary_increment
+  2    BEFORE UPDATE ON emp
+  3    FOR EACH ROW
+  4    DECLARE
+  5       valid_increment NUMBER;
+  6       valid_range_start NUMBER;
+  7       valid_range_end NUMBER;
+  8    BEGIN
+  9        IF :NEW.designation = 'DEVELOPER' THEN
+ 10            valid_increment := 1000;
+ 11            valid_range_start := 97000;
+ 12            valid_range_end := 120000;
+ 13        ELSIF :NEW.designation = 'PROJECT LEADER' THEN
+ 14            valid_increment := 2000;
+ 15            valid_range_start := 110000;
+ 16            valid_range_end := 140000;
+ 17        ELSIF :NEW.designation = 'PROJECT MANAGER' THEN
+ 18            IF :OLD.basic_salary < 180000 THEN
+ 19                valid_increment := 3000;
+ 20                valid_range_start := 120000;
+ 21                valid_range_end := 160000;
+ 22            ELSE
+ 23                valid_increment := 5000;
+ 24                valid_range_start := 180000;
+ 25                valid_range_end := 250000;
+ 26            END IF;
+ 27        ELSIF :NEW.designation = 'TECHNICAL HEAD' THEN
+ 28            valid_increment := 3000;
+ 29            valid_range_start := 140000;
+ 30            valid_range_end := 200000;
+ 31        ELSIF :NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32            valid_increment := 10000;
+ 33            valid_range_start := 210000;
+ 34            valid_range_end := 270000;
+ 35        ELSIF :NEW.designation = 'CEO' THEN
+ 36            valid_increment := 20000;
+ 37            valid_range_start := 220000;
+ 38            valid_range_end := 300000;
+ 39        ELSE
+ 40            RAISE_APPLICATION_ERROR(-20001, 'Invalid designation');
+ 41        END IF;
+ 42  
+ 43        IF (:NEW.salary - :OLD.salary) != valid_increment THEN
+ 44            RAISE_APPLICATION_ERROR(-20002, 'Invalid salary increment');
+ 45        END IF;
+ 46  
+ 47        IF :NEW.salary < valid_range_start OR :NEW.salary > valid_range_end THEN
+ 48            RAISE_APPLICATION_ERROR(-20003, 'New basic salary out of range');
+ 49        END IF;
+ 50    END;
+ 51  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER CHECK_SALARY_INCREMENT:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+15/14    PLS-00049: bad bind variable 'OLD.BASIC_SALARY'                        
+SQL> CREATE OR REPLACE TRIGGER check_salary_increment
+  2    BEFORE UPDATE ON emp
+  3    FOR EACH ROW
+  4    DECLARE
+  5       valid_increment NUMBER;
+  6       valid_range_start NUMBER;
+  7       valid_range_end NUMBER;
+  8    BEGIN
+  9        IF :NEW.designation = 'DEVELOPER' THEN
+ 10            valid_increment := 1000;
+ 11            valid_range_start := 97000;
+ 12            valid_range_end := 120000;
+ 13        ELSIF :NEW.designation = 'PROJECT LEADER' THEN
+ 14            valid_increment := 2000;
+ 15            valid_range_start := 110000;
+ 16            valid_range_end := 140000;
+ 17        ELSIF :NEW.designation = 'PROJECT MANAGER' THEN
+ 18            IF :OLD.salary < 180000 THEN
+ 19                valid_increment := 3000;
+ 20                valid_range_start := 120000;
+ 21                valid_range_end := 160000;
+ 22            ELSE
+ 23                valid_increment := 5000;
+ 24                valid_range_start := 180000;
+ 25                valid_range_end := 250000;
+ 26            END IF;
+ 27        ELSIF :NEW.designation = 'TECHNICAL HEAD' THEN
+ 28            valid_increment := 3000;
+ 29            valid_range_start := 140000;
+ 30            valid_range_end := 200000;
+ 31        ELSIF :NEW.designation = 'PROJECT DIRECTOR' THEN
+ 32            valid_increment := 10000;
+ 33            valid_range_start := 210000;
+ 34            valid_range_end := 270000;
+ 35        ELSIF :NEW.designation = 'CEO' THEN
+ 36            valid_increment := 20000;
+ 37            valid_range_start := 220000;
+ 38            valid_range_end := 300000;
+ 39        ELSE
+ 40            RAISE_APPLICATION_ERROR(-20001, 'Invalid designation');
+ 41        END IF;
+ 42  
+ 43        IF (:NEW.salary - :OLD.salary) != valid_increment THEN
+ 44            RAISE_APPLICATION_ERROR(-20002, 'Invalid salary increment');
+ 45        END IF;
+ 46  
+ 47        IF :NEW.salary < valid_range_start OR :NEW.salary > valid_range_end THEN
+ 48            RAISE_APPLICATION_ERROR(-20003, 'New basic salary out of range');
+ 49        END IF;
+ 50    END;
+ 51  /
+
+Trigger created.
+
+SQL> CREATE OR REPLACE TRIGGER valid_end_date
+  2  BEFORE UPDATE ON prj_details
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	v_budget NUMBER;
+  6  BEGIN
+  7  	proc_additional_budget(:NEW.prjid, v_budget)
+  8  	IF (:NEW.actual_end_date - :OLD.actual_end_date) > 90 AND
+  9  		(v_budget > :OLD.actual_budget * 0.15) THEN
+ 10  		RAISE_APPLICATION_ERROR(-20001, 'Need to take Approval through proper channel');
+ 11  	END IF;
+ 12  END;
+ 13  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER VALID_END_DATE:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+5/2      PLS-00103: Encountered the symbol "IF" when expecting one of the       
+         following:                                                             
+         := . ( % ;                                                             
+         The symbol ";" was substituted for "IF" to continue.                   
+                                                                                
+SQL> CREATE OR REPLACE TRIGGER valid_end_date
+  2  BEFORE UPDATE ON prj_details
+  3  FOR EACH ROW
+  4  DECLARE
+  5  	v_budget NUMBER;
+  6  BEGIN
+  7  	proc_additional_budget(:NEW.prjid, v_budget);
+  8  	IF (:NEW.actual_end_date - :OLD.actual_end_date) > 90 AND
+  9  		(v_budget > :OLD.actual_budget * 0.15) THEN
+ 10  		RAISE_APPLICATION_ERROR(-20001, 'Need to take Approval through proper channel');
+ 11  	END IF;
+ 12  END;
+ 13  /
+
+Trigger created.
+
+SQL> CREATE OR REPLACE TRIGGER delete_skill
+  2  AFTER DELETE ON SKILL
+  3  FOR EACH ROW
+  4  DECLARE
+  5      v_employee_count NUMBER;
+  6      v_highest_exp NUMBER;
+  7  BEGIN
+  8      SELECT COUNT(*)
+  9      INTO v_employee_count
+ 10      FROM EMP_SKILL
+ 11      WHERE skillid = :OLD.skillid;
+ 12      IF v_employee_count > 1 THEN
+ 13          SELECT emp_id INTO v_highest_exp FROM EMP_SKILL WHERE skillid = :OLD.skillid
+ 14            ORDER BY skill_experience DESC FETCH FIRST 1 ROWS ONLY;
+ 15  		DELETE FROM EMP_SKILL WHERE skillid = :OLD.skillid AND emp_id != v_highest_exp;
+ 16      ELSE
+ 17          NULL;
+ 18      END IF;
+ 19  END;
+ 20  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> show errors;
+Errors for TRIGGER DELETE_SKILL:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+10/9     PL/SQL: SQL Statement ignored                                          
+10/16    PL/SQL: ORA-00904: "EMP_ID": invalid identifier                        
+12/3     PL/SQL: SQL Statement ignored                                          
+12/58    PL/SQL: ORA-00904: "EMP_ID": invalid identifier                        
+SQL> CREATE OR REPLACE TRIGGER delete_skill
+  2  AFTER DELETE ON SKILL
+  3  FOR EACH ROW
+  4  DECLARE
+  5      v_employee_count NUMBER;
+  6      v_highest_exp NUMBER;
+  7  BEGIN
+  8      SELECT COUNT(*)
+  9      INTO v_employee_count
+ 10      FROM EMP_SKILL
+ 11      WHERE skillid = :OLD.skillid;
+ 12      IF v_employee_count > 1 THEN
+ 13          SELECT empno INTO v_highest_exp FROM EMP_SKILL WHERE skillid = :OLD.skillid
+ 14            ORDER BY skill_experience DESC FETCH FIRST 1 ROWS ONLY;
+ 15  		DELETE FROM EMP_SKILL WHERE skillid = :OLD.skillid AND empno != v_highest_exp;
+ 16      ELSE
+ 17          NULL;
+ 18      END IF;
+ 19  END;
+ 20  /
+
+Trigger created.
+
+SQL> DECLARE
+  2      v_skill_id NUMBER;
+  3  BEGIN
+  4      v_skill_id := &skill_id;
+  5      DELETE FROM SKILL WHERE skill_id = v_skill_id;
+  6      DBMS_OUTPUT.PUT_LINE('Skill ID ' || v_skill_id || ' deleted.');
+  7  END;
+  8  /
+Enter value for skill_id: S1
+old   4:     v_skill_id := &skill_id;
+new   4:     v_skill_id := S1;
+    v_skill_id := S1;
+                  *
+ERROR at line 4:
+ORA-06550: line 4, column 19: 
+PLS-00201: identifier 'S1' must be declared 
+ORA-06550: line 4, column 5: 
+PL/SQL: Statement ignored 
+ORA-06550: line 5, column 29: 
+PL/SQL: ORA-00904: "SKILL_ID": invalid identifier 
+ORA-06550: line 5, column 5: 
+PL/SQL: SQL Statement ignored 
+
+
+SQL> DECLARE
+  2      v_skill_id NUMBER;
+  3  BEGIN
+  4      v_skill_id := '&skill_id';
+  5      DELETE FROM SKILL WHERE skill_id = v_skill_id;
+  6      DBMS_OUTPUT.PUT_LINE('Skill ID ' || v_skill_id || ' deleted.');
+  7  END;
+  8  /
+Enter value for skill_id: S1
+old   4:     v_skill_id := '&skill_id';
+new   4:     v_skill_id := 'S1';
+    DELETE FROM SKILL WHERE skill_id = v_skill_id;
+                            *
+ERROR at line 5:
+ORA-06550: line 5, column 29: 
+PL/SQL: ORA-00904: "SKILL_ID": invalid identifier 
+ORA-06550: line 5, column 5: 
+PL/SQL: SQL Statement ignored 
+
+
+SQL> DECLARE
+  2      v_skill_id NUMBER;
+  3  BEGIN
+  4      v_skill_id := '&skill_id';
+  5      DELETE FROM SKILL WHERE skillid = v_skill_id;
+  6      DBMS_OUTPUT.PUT_LINE('Skill ID ' || v_skill_id || ' deleted.');
+  7  END;
+  8  /
+Enter value for skill_id: S1
+old   4:     v_skill_id := '&skill_id';
+new   4:     v_skill_id := 'S1';
+DECLARE
+*
+ERROR at line 1:
+ORA-06502: PL/SQL: numeric or value error: character to number conversion error 
+ORA-06512: at line 4 
+
+
+SQL> DECLARE
+  2      v_skill_id VARCHAR2(2);
+  3  BEGIN
+  4      v_skill_id := '&skill_id';
+  5      DELETE FROM SKILL WHERE skillid = v_skill_id;
+  6      DBMS_OUTPUT.PUT_LINE('Skill ID ' || v_skill_id || ' deleted.');
+  7  END;
+  8  /
+Enter value for skill_id: S1
+old   4:     v_skill_id := '&skill_id';
+new   4:     v_skill_id := 'S1';
+Skill ID S1 deleted.                                                            
+
+PL/SQL procedure successfully completed.
+
+SQL> spool off;
